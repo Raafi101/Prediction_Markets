@@ -5,7 +5,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ['.gitignore', '.gitattributes', '.python-version', '.dockerignore', 'pyproject.toml', 'uv.lock',
-         'requirements.txt', 'README.md', 'start.sh', 'start.ps1', 'Start Windows.cmd']
+         'requirements.txt', 'README.md', 'start.sh', 'start.ps1', 'Start Windows.cmd',
+         'open-linux-dashboard.ps1', 'Open Linux Dashboard.cmd']
 DIRS = ['engine', 'tests', 'scripts', 'docs', 'deploy', '.github', 'dashboard/dist', 'dashboard/.openai']
 paths = [ROOT / name for name in FILES if (ROOT / name).is_file()]
 for directory in DIRS:

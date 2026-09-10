@@ -6,6 +6,10 @@ A new Kalshi KXETHD research engine, paper trader, live execution adapter, and p
 
 ## Start on Windows
 
+To view the **running Linux server**, open **Open Linux Dashboard.cmd** on this Windows PC. It copies the Linux dashboard token to your clipboard and opens `http://127.0.0.1:8788` through an encrypted SSH connection. In **Configure connection**, use that address and paste the token. Keep the shortcut's window open while viewing; closing it disconnects this dashboard connection, while the Linux service keeps running. The shortcut uses the dedicated key at `%USERPROFILE%\.ssh\prediction_markets_server_ed25519`, installed through the local password prompt. That private key stays on Windows and is excluded from the project archives.
+
+For a separate **Windows paper test instance**, use the launcher below. It has its own token, settings, and history.
+
 Open **Start Windows.cmd**. It installs the locked dependencies, copies the dashboard access token to your clipboard, and starts the engine. The terminal stays open while the engine runs. Open `http://127.0.0.1:8787`, choose **Configure connection**, use that address, and paste the token. Press **Start paper trading** to enable simulated entries. The first launch needs about ten minutes of fresh reference observations to warm up.
 
 Windows dependencies are installed in `%LOCALAPPDATA%\Prediction_Markets\windows\.venv`, even when you open the launcher from `Z:` or a UNC network path. An incomplete or Linux `.venv` inside the project is not used or deleted. Network-folder launches keep their token, settings, and paper history in `%LOCALAPPDATA%\Prediction_Markets\windows\data` so SQLite stays on a local drive. Launches from a local checkout continue using that checkout's existing `data/`. The launcher prints the active paths; switching between network and local checkouts uses their respective histories. Linux keeps its own `data/` in the project.
@@ -21,6 +25,8 @@ The [uv installation guide](https://docs.astral.sh/uv/getting-started/installati
 `keys.txt` lives in this folder. The recovered file supports its existing `Public:` / `Private:` format and remains excluded from source control. Never copy it into `dashboard/`.
 
 ## Run on Linux
+
+The `eth-hourly` service is installed and enabled on `operator@server.example.com` as of 10 September 2026. It is collecting data in paper mode with entries paused. It starts automatically at boot, and a controlled service restart was verified. Linux history and its dashboard token live in `/home/operator/Prediction_Markets/data/`.
 
 The complete source belongs in `/home/operator/Prediction_Markets` on the current server. Windows and Linux use the **same source**, but Windows installs dependencies under local AppData and Linux creates `.venv/` in the project. Do not transfer a Windows environment to Linux. Transfer `keys.txt` separately if deploying from the source archive or GitHub; the archives intentionally exclude credentials.
 
