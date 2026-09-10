@@ -26,5 +26,9 @@ def open_ready():
             connection.close()
 
 
-threading.Thread(target=open_ready, daemon=True).start()
-main()
+if __name__ == '__main__':
+    if '--no-browser' in sys.argv:
+        sys.argv.remove('--no-browser')
+    else:
+        threading.Thread(target=open_ready, daemon=True).start()
+    main()

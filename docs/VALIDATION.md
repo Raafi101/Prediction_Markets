@@ -12,6 +12,8 @@ JavaScript syntax and Python static checks pass. The local dashboard returns HTT
 
 ## Real feed checks
 
+Windows launcher repair: cold dependency setup and paper startup from the mapped `Z:` project succeed using Windows PowerShell 5.1. The authenticated API reports paper mode with entries paused and `/health` reports `ok`; the interpreter, token, and SQLite ledger are on the local Windows drive. Warm setup through the batch launcher and direct UNC path also passes. The existing incomplete shared `.venv` remains untouched. A local checkout retains its existing data path, and the launcher restores a pre-existing `UV_PROJECT_ENVIRONMENT` after setup.
+
 - Recovered `keys.txt` parsed and authenticated without exposing its contents.
 - Read-only portfolio reconciliation succeeded; no positions or resting orders were returned during that check.
 - Official ETHUSD_RTI WebSocket observations were received. Coinbase fallback is separately labeled.

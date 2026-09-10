@@ -8,19 +8,21 @@ A new Kalshi KXETHD research engine, paper trader, live execution adapter, and p
 
 Open **Start Windows.cmd**. It installs the locked dependencies, copies the dashboard access token to your clipboard, and starts the engine. The terminal stays open while the engine runs. Open `http://127.0.0.1:8787`, choose **Configure connection**, use that address, and paste the token. Press **Start paper trading** to enable simulated entries. The first launch needs about ten minutes of fresh reference observations to warm up.
 
-The [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/) covers the Python manager if it is not already installed. Development commands:
+Windows dependencies are installed in `%LOCALAPPDATA%\Prediction_Markets\windows\.venv`, even when you open the launcher from `Z:` or a UNC network path. An incomplete or Linux `.venv` inside the project is not used or deleted. Network-folder launches keep their token, settings, and paper history in `%LOCALAPPDATA%\Prediction_Markets\windows\data` so SQLite stays on a local drive. Launches from a local checkout continue using that checkout's existing `data/`. The launcher prints the active paths; switching between network and local checkouts uses their respective histories. Linux keeps its own `data/` in the project.
+
+The [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/) covers the Python manager if it is not already installed. Development commands (from the project folder):
 
 ```powershell
-uv sync --frozen
-uv run pytest -q
-uv run python -m engine.app
+.\start.ps1 -SetupOnly
+& "$env:LOCALAPPDATA\Prediction_Markets\windows\.venv\Scripts\python.exe" -m pytest -q
+.\start.ps1 -NoBrowser
 ```
 
 `keys.txt` lives in this folder. The recovered file supports its existing `Public:` / `Private:` format and remains excluded from source control. Never copy it into `dashboard/`.
 
 ## Run on Linux
 
-The complete source belongs in `/home/operator/Prediction_Markets` on the current server. Windows and Linux use the **same source**, but each creates its own `.venv`. Do not transfer a Windows `.venv` to Linux. Transfer `keys.txt` separately if deploying from the source archive or GitHub; the archives intentionally exclude credentials.
+The complete source belongs in `/home/operator/Prediction_Markets` on the current server. Windows and Linux use the **same source**, but Windows installs dependencies under local AppData and Linux creates `.venv/` in the project. Do not transfer a Windows environment to Linux. Transfer `keys.txt` separately if deploying from the source archive or GitHub; the archives intentionally exclude credentials.
 
 For an interactive paper run:
 
@@ -114,6 +116,7 @@ Read [docs/RESEARCH.md](docs/RESEARCH.md) for the mathematical specification, pa
 | `keys.txt` | Recovered Kalshi credentials | Yes, privately; already restored in both project roots |
 | `data/` | Engine-specific persistent history and positions | Preserve on its owning machine; never overwrite an active ledger |
 | `.venv/` | Platform-specific installed libraries | No; recreated on Linux |
+| `%LOCALAPPDATA%\Prediction_Markets\windows\` | Windows dependencies and network-launch paper history | No; keep on Windows |
 | `artifacts/Prediction_Markets-source.zip` or `.tar.gz` | Portable source release | Either archive; excludes keys/data |
 | Old `Prediction_Markets_ETH/` and `Prediction_Markets_BTC/` | Preserved legacy source/history | Already on Linux; new engine does not import them |
 
