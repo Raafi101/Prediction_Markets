@@ -1,0 +1,20 @@
+[project]
+name = "eth-hourly-engine"
+version = "1.0.0"
+description = "Research and execution engine for Kalshi hourly ETH contracts"
+requires-python = ">=3.12,<3.15"
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1", "cryptography>=44,<50", "numpy>=2.2,<3", "pyarrow>=19,<25", "websockets>=15,<17", "pydantic>=2.10,<3", "filelock>=3.17,<4"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

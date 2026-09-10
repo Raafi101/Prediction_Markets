@@ -1,0 +1,23 @@
+services:
+  eth-hourly:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ../keys.txt:/app/keys.txt:ro
+      - eth-data:/app/data
+    environment:
+      PM_ALLOWED_ORIGINS: ${PM_ALLOWED_ORIGINS:-}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+volumes:
+  eth-data:

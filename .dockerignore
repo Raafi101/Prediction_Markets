@@ -1,0 +1,11 @@
+.git
+.venv
+keys.txt
+data
+artifacts
+run-logs
+legacy
+Prediction_Markets_ETH
+Prediction_Markets_BTC
+node_modules
+**/__pycache__
