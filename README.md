@@ -6,13 +6,22 @@ A new Kalshi KXETHD research engine, paper trader, live execution adapter, and p
 
 ## Start on Windows
 
-To view the **running Linux server**, open **Open Linux Dashboard.cmd** on this Windows PC. It copies the Linux dashboard token to your clipboard and opens `http://127.0.0.1:8788` through an encrypted SSH connection. In **Configure connection**, use that address and paste the token. Keep the shortcut's window open while viewing; closing it disconnects this dashboard connection, while the Linux service keeps running. The shortcut uses the dedicated key at `%USERPROFILE%\.ssh\prediction_markets_server_ed25519`, installed through the local password prompt. That private key stays on Windows and is excluded from the project archives.
+To view a **running Linux server** from Windows, configure an SSH key and verify the server's host key on your first SSH connection. Set these values in PowerShell before running the dashboard launcher. Replace the examples with your own values and keep them outside Git.
+
+```powershell
+$env:PM_SSH_SERVER = 'operator@server.example.com'
+$env:PM_SSH_PROJECT_DIR = '/home/operator/Prediction_Markets'
+$env:PM_SSH_IDENTITY_FILE = "$env:USERPROFILE\.ssh\prediction_markets_server_ed25519"
+& '.\Open Linux Dashboard.cmd'
+```
+
+Set the same Windows user environment variables to use the launcher by double-clicking. It connects over SSH, copies the Linux dashboard token to your clipboard, and opens `http://127.0.0.1:8788`. In **Configure connection**, use that address and paste the token. Keep the launcher window open while viewing. The Linux service runs independently.
 
 For a separate **Windows paper test instance**, use the launcher below. It has its own token, settings, and history.
 
 Open **Start Windows.cmd**. It installs the locked dependencies, copies the dashboard access token to your clipboard, and starts the engine. The terminal stays open while the engine runs. Open `http://127.0.0.1:8787`, choose **Configure connection**, use that address, and paste the token. Press **Start paper trading** to enable simulated entries. The first launch needs about ten minutes of fresh reference observations to warm up.
 
-Windows dependencies are installed in `%LOCALAPPDATA%\Prediction_Markets\windows\.venv`, even when you open the launcher from `Z:` or a UNC network path. An incomplete or Linux `.venv` inside the project is not used or deleted. Network-folder launches keep their token, settings, and paper history in `%LOCALAPPDATA%\Prediction_Markets\windows\data` so SQLite stays on a local drive. Launches from a local checkout continue using that checkout's existing `data/`. The launcher prints the active paths; switching between network and local checkouts uses their respective histories. Linux keeps its own `data/` in the project.
+Windows dependencies are installed in `%LOCALAPPDATA%\Prediction_Markets\windows\.venv`, including when the project is on a network drive. Network launches also keep the token, settings, and paper history in `%LOCALAPPDATA%\Prediction_Markets\windows\data` so SQLite stays on a local drive. A local checkout uses its own `data/`. The launcher prints the active paths.
 
 The [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/) covers the Python manager if it is not already installed. Development commands (from the project folder):
 
@@ -22,25 +31,23 @@ The [uv installation guide](https://docs.astral.sh/uv/getting-started/installati
 .\start.ps1 -NoBrowser
 ```
 
-`keys.txt` lives in this folder. The recovered file supports its existing `Public:` / `Private:` format and remains excluded from source control. Never copy it into `dashboard/`.
+Create `keys.txt` in the project folder with your Kalshi key ID and private key in the supported `Public:` / `Private:` format. Keep this file outside source control and web directories.
 
 ## Run on Linux
 
-The `eth-hourly` service is installed and enabled on `operator@server.example.com` as of 10 September 2026. It is collecting data in paper mode with entries paused. It starts automatically at boot, and a controlled service restart was verified. Linux history and its dashboard token live in `/home/operator/Prediction_Markets/data/`.
-
-The complete source belongs in `/home/operator/Prediction_Markets` on the current server. Windows and Linux use the **same source**, but Windows installs dependencies under local AppData and Linux creates `.venv/` in the project. Do not transfer a Windows environment to Linux. Transfer `keys.txt` separately if deploying from the source archive or GitHub; the archives intentionally exclude credentials.
+On Linux, choose a project path without spaces or percent signs. Linux creates its own `.venv/` in the project. Transfer `keys.txt` separately over a private connection. Source archives exclude credentials.
 
 For an interactive paper run:
 
 ```bash
-cd /home/operator/Prediction_Markets
+cd ~/Prediction_Markets
 bash start.sh
 ```
 
 For a service that starts on boot, restarts after a crash, and continues without a terminal:
 
 ```bash
-cd /home/operator/Prediction_Markets
+cd ~/Prediction_Markets
 bash deploy/install-service.sh
 ```
 
@@ -58,15 +65,15 @@ The dashboard token is a separate access credential, not a Kalshi key. It author
 
 ## Access from your phone
 
-The [privately hosted dashboard](https://dashboard.example.com) is ready. A hosted dashboard still needs a reachable HTTPS connection to the Linux engine; the Sites page does not run the trader or store your Kalshi keys.
+The engine serves the dashboard from `dashboard/dist/`. A separately hosted copy also works with a reachable HTTPS connection to the engine. Configure any hosting account and site identifier outside source control.
 
-The simplest private connection is [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve): install/sign in to Tailscale on the Linux server and phone, enable HTTPS certificates for your tailnet, then run:
+For private access, sign into the same Tailscale network on the Linux server and phone, enable HTTPS certificates for that network, and run:
 
 ```bash
 sudo tailscale serve --bg http://127.0.0.1:8787
 ```
 
-Open the HTTPS address Tailscale prints directly on your phone. This serves the same dashboard and needs no cross-origin setting. To use the privately hosted Sites page, copy `deploy/env.example` to `.env`, set `PM_ALLOWED_ORIGINS` to the exact Sites origin, restart the service, and enter the server's Tailscale HTTPS address in **Configure connection**. The phone must be connected to the tailnet. No public inbound trading port is required.
+Open the [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve) HTTPS address on the connected phone. For a separately hosted dashboard, copy `deploy/env.example` to `.env`, set `PM_ALLOWED_ORIGINS` to the exact dashboard origin, restart the service, and enter the server's HTTPS address in **Configure connection**.
 
 ## What is implemented
 
@@ -93,7 +100,7 @@ PM_ENABLE_LIVE=YES .venv/bin/python -m engine.app --mode live
 
 It still starts with entries paused. Press **Start live entries** only after reviewing the displayed limits. The default live gate remains enforced. An operator who explicitly chooses to bypass that evidence gate can add `--accept-unvalidated`; this is not recommended by the research findings. The server-side environment flag and command-line mode cannot be enabled from the dashboard.
 
-For a live system service, add `PM_ENABLE_LIVE=YES` to `.env`, create an explicit systemd override for `ExecStart` using the same command with `--mode live`, and restart. Keep `.env` private. Recovered API keys were verified for read-only access; this engine does not transfer funds between exchange shards. KXETHD currently uses shard 2, whose available balance must be sufficient.
+For a live system service, add `PM_ENABLE_LIVE=YES` to `.env`, create an explicit systemd override for `ExecStart` using the same command with `--mode live`, and restart. Keep `.env` private. The engine requires sufficient available balance on the exchange shard used by KXETHD.
 
 If an order is marked unknown, the engine repeatedly looks up that **same** client order ID; it never blindly resubmits. If account records remain inconsistent, pause and inspect the ledger against Kalshi. Do not delete the ledger to clear the condition. Do not run an external/manual trader concurrently against these positions.
 
@@ -119,11 +126,11 @@ Read [docs/RESEARCH.md](docs/RESEARCH.md) for the mathematical specification, pa
 | Location | Purpose | Transfer to Linux? |
 |---|---|---|
 | `engine/`, `dashboard/`, `scripts/`, `deploy/`, `docs/`, root source/config files | Complete application | Yes |
-| `keys.txt` | Recovered Kalshi credentials | Yes, privately; already restored in both project roots |
+| `keys.txt` | Kalshi credentials | Yes, privately |
 | `data/` | Engine-specific persistent history and positions | Preserve on its owning machine; never overwrite an active ledger |
 | `.venv/` | Platform-specific installed libraries | No; recreated on Linux |
 | `%LOCALAPPDATA%\Prediction_Markets\windows\` | Windows dependencies and network-launch paper history | No; keep on Windows |
 | `artifacts/Prediction_Markets-source.zip` or `.tar.gz` | Portable source release | Either archive; excludes keys/data |
-| Old `Prediction_Markets_ETH/` and `Prediction_Markets_BTC/` | Preserved legacy source/history | Already on Linux; new engine does not import them |
+| Old `Prediction_Markets_ETH/` and `Prediction_Markets_BTC/` | Optional legacy source/history | Keep separately if needed for research |
 
-The Docker files are an optional packaging alternative. Bind-mounted keys must be readable by container UID 10001; do not loosen them to world-readable. The system-service launch above is the primary supported setup for this server.
+The Docker files are an optional packaging alternative. Bind-mounted keys must be readable by container UID 10001; do not loosen them to world-readable. The system service is the primary Linux setup.

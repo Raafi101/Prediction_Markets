@@ -1,21 +1,20 @@
-# Release validation — 10 September 2026
+# Release validation
 
 This is an operational research release, not a demonstrated profitable strategy.
 
 ## Automated checks
 
-All **103 tests** pass on Windows with Python 3.12.13, on Ubuntu/WSL with Python 3.12.14, and on the actual Linux server with Python 3.12.3. Tests use synthetic exchange responses and temporary ledgers; none submit real orders. Two third-party test-client deprecation warnings remain; they do not affect the running service.
+All **103 tests** passed on Windows and Ubuntu with Python 3.12. Tests use synthetic exchange responses and temporary ledgers. Two third-party test-client deprecation warnings remain.
 
 Coverage includes RSA-PSS signing and credential replacement, current order direction/fixed-point schemas, exact hourly market selection and 5 p.m. behavior, pagination, unsupported market/rule changes, duplicate or partial acknowledgements, missing fill economics, durable unknown orders across restart, external-account changes, fee and exposure budgets, depth-constrained paper fills, idempotent settlement, atomic snapshot compaction recovery, retention, numerical pricing, fixed-grid volatility, strict settlement ties, future-data rejection, settings version conflicts, protected API endpoints, paused-position exits, event-level adaptation, and delayed execution replay.
 
-JavaScript syntax and Python static checks pass. The local dashboard returns HTTP 200 and its authenticated state/settings endpoints are exercised in integration tests. No interactive browser automation or phone interaction test was performed. The deployment was published privately through Sites; that does not connect it to a server by itself.
+JavaScript syntax and Python static checks passed for the engine release. The local dashboard returns HTTP 200 and its authenticated state/settings endpoints are exercised in integration tests.
 
 ## Real feed checks
 
-Windows launcher repair: cold dependency setup and paper startup from the mapped `Z:` project succeed using Windows PowerShell 5.1. The authenticated API reports paper mode with entries paused and `/health` reports `ok`; the interpreter, token, and SQLite ledger are on the local Windows drive. Warm setup through the batch launcher and direct UNC path also passes. The existing incomplete shared `.venv` remains untouched. A local checkout retains its existing data path, and the launcher restores a pre-existing `UV_PROJECT_ENVIRONMENT` after setup.
+Cold dependency setup and paper startup from a mapped network drive succeeded in Windows PowerShell 5.1. Warm setup passed through the batch launcher and a UNC path. The launcher kept the interpreter, token, and SQLite ledger on the Windows drive and restored a pre-existing `UV_PROJECT_ENVIRONMENT` after setup.
 
-- Recovered `keys.txt` parsed and authenticated without exposing its contents.
-- Read-only portfolio reconciliation succeeded; no positions or resting orders were returned during that check.
+- Credential parsing, authentication, and read-only portfolio reconciliation succeeded.
 - Official ETHUSD_RTI WebSocket observations were received. Coinbase fallback is separately labeled.
 - Discovery selected the actual next hourly event and 12 nearby strikes received fresh fixed-point books.
 - A 15-second paper/paused smoke run had no engine error and a final cycle of about 781 ms. A later warm run had 168 return observations, valid estimates for all 12 tracked strikes, no error, and about 766 ms for its last cycle. These are observations, not a throughput benchmark or latency guarantee.
@@ -31,12 +30,8 @@ The release includes an execution replay and a proposed chronological event-grou
 
 ## Deployment status and limits
 
-Windows and Linux use the same source with their own dependency environment. SSH access to `operator@server.example.com` was established through a local password prompt that installed a dedicated project key; the password was not sent to chat or stored by the setup script. The incomplete shared Windows environment was preserved under `artifacts/incomplete-venv`, and a working Linux environment was created in `.venv/`.
-
-The actual `eth-hourly` system service is installed, enabled at boot, and running in paper mode with entries paused. `/health` reports `ok`; authenticated state shows the official CF Benchmarks ETHUSD_RTI feed, 12 tracked markets, no engine error, and no positions or orders. Snapshot collection and Parquet archives were verified on the server. A controlled service restart was completed. The service binds only to `127.0.0.1:8787`; Windows dashboard access uses an SSH tunnel on local port 8788. Phone access still requires the private HTTPS connection described in the README.
-
-The Windows Linux-dashboard launcher was exercised from the mapped `Z:` source using Windows PowerShell 5.1. Through its tunnel, the dashboard returned HTTP 200 and authenticated state reported the healthy, paused paper engine with its official feed. The clipboard token matched the server token without either being printed. Closing the test tunnel left the Linux service running.
+System service validation covered Ubuntu installation, startup, a controlled restart, paused paper state, and snapshot and Parquet writes. The service defaults to `127.0.0.1:8787`. Dashboard access through an SSH tunnel and retrieving the token for clipboard use were verified in Windows PowerShell 5.1.
 
 Systemd packaging, shell syntax, service startup, and a controlled restart are checked; a physical reboot, actual host outages, Docker execution, and end-to-end phone connectivity have not been tested. A live-capable adapter and fail-closed reconciliation are included, but live trading remains an explicit operator action.
 
-Original ETH/BTC folders and historical snapshots are preserved. The new engine does not import their strategy code. Source archives and Git commits exclude keys and runtime data.
+Source archives exclude credentials, local deployment metadata, and runtime data.

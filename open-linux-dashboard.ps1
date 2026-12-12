@@ -1,12 +1,21 @@
 param(
     [ValidateRange(1, 65535)][int]$Port = 8788,
+    [string]$Server = $env:PM_SSH_SERVER,
+    [string]$ProjectDir = $env:PM_SSH_PROJECT_DIR,
+    [string]$IdentityFile = $env:PM_SSH_IDENTITY_FILE,
     [switch]$NoBrowser
 )
 $ErrorActionPreference = 'Stop'
-$server = 'operator@server.example.com'
-$keyFile = Join-Path $env:USERPROFILE '.ssh\prediction_markets_server_ed25519'
-if (-not (Test-Path -LiteralPath $keyFile -PathType Leaf)) {
-    throw 'Server access is not configured for this Windows account. Run this launcher from the Windows PC configured for server access; its SSH key belongs in %USERPROFILE%\.ssh\prediction_markets_server_ed25519.'
+# Restrict both values because SSH passes the token-file path to a remote shell.
+if ($Server -cnotmatch '\A[a-zA-Z0-9_][a-zA-Z0-9_.-]*@[a-zA-Z0-9][a-zA-Z0-9.-]*\z' -or
+    $ProjectDir -cnotmatch '\A/[a-zA-Z0-9_.-]+(?:/[a-zA-Z0-9_.-]+)*\z') {
+    throw 'Set PM_SSH_SERVER to user@hostname and PM_SSH_PROJECT_DIR to the absolute Linux project path without spaces. See the README.'
+}
+if (-not $IdentityFile) {
+    $IdentityFile = Join-Path $env:USERPROFILE '.ssh\prediction_markets_server_ed25519'
+}
+if (-not (Test-Path -LiteralPath $IdentityFile -PathType Leaf)) {
+    throw 'Configure an SSH key for the Linux server and set PM_SSH_IDENTITY_FILE to its private key path on Windows.'
 }
 $sshCommand = Get-Command ssh.exe -ErrorAction SilentlyContinue
 if (-not $sshCommand) { throw 'Install the Windows OpenSSH Client optional feature, then launch again.' }
@@ -23,12 +32,12 @@ try {
 }
 
 $sshArguments = @(
-    '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-i', $keyFile,
+    '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-i', $IdentityFile,
     '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=10',
     '-o', 'ServerAliveInterval=30', '-o', 'ServerAliveCountMax=3'
 )
 # Capture stdout privately; the token never appears in this window or command arguments.
-$tokenLines = & $sshCommand.Source @sshArguments $server 'cat -- /home/operator/Prediction_Markets/data/dashboard.token'
+$tokenLines = & $sshCommand.Source @sshArguments $Server "cat -- $ProjectDir/data/dashboard.token"
 if ($LASTEXITCODE -ne 0) {
     throw 'Could not read the Linux dashboard token. Check server connectivity, the configured SSH key and trusted host key, and that the Linux service has started.'
 }
@@ -71,7 +80,7 @@ try {
         }
     }
     # Foreground SSH keeps the tunnel tied to this window and Ctrl+C.
-    & $sshCommand.Source @sshArguments '-o' 'ExitOnForwardFailure=yes' '-N' '-T' '-L' "127.0.0.1:${Port}:127.0.0.1:8787" $server
+    & $sshCommand.Source @sshArguments '-o' 'ExitOnForwardFailure=yes' '-N' '-T' '-L' "127.0.0.1:${Port}:127.0.0.1:8787" $Server
     if ($LASTEXITCODE -ne 0) { throw "The Linux dashboard tunnel exited with code $LASTEXITCODE." }
 } finally {
     if ($browserJob) {
